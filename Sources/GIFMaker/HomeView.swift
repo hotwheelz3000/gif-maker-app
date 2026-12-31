@@ -26,6 +26,31 @@ struct EditorInput: Hashable {
     let isGIF: Bool
 }
 
+/// The Home screen icon: a stack of rainbow cards with sparkles, like the app icon.
+private struct RainbowStack: View {
+    var body: some View {
+        ZStack(alignment: .top) {
+            card(width: 72, height: 40, radius: 14).opacity(0.3)
+            card(width: 96, height: 50, radius: 17).opacity(0.55).padding(.top, 12)
+            card(width: 120, height: 82, radius: 20)
+                .overlay {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 42, weight: .bold))
+                        .foregroundStyle(.white)
+                }
+                .padding(4)
+                .background(Theme.background, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .padding(.top, 24)
+        }
+    }
+
+    private func card(width: CGFloat, height: CGFloat, radius: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .fill(Theme.rainbow)
+            .frame(width: width, height: height)
+    }
+}
+
 struct HomeView: View {
     @State private var pickerItem: PhotosPickerItem?
     @State private var gifPickerItem: PhotosPickerItem?
@@ -40,9 +65,7 @@ struct HomeView: View {
 
                 VStack(spacing: 18) {
                     Spacer()
-                    Image(systemName: "sparkles.rectangle.stack.fill")
-                        .font(.system(size: 72))
-                        .foregroundStyle(Theme.rainbow)
+                    RainbowStack()
                         .accessibilityHidden(true)
                     Text("GIF Maker")
                         .font(.system(size: 44, weight: .heavy, design: .rounded))
@@ -85,7 +108,7 @@ struct HomeView: View {
                     ProgressView("Loading...")
                         .tint(.white)
                         .padding(24)
-                        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20))
+                        .raised(radius: 24)
                 }
             }
             .onChange(of: pickerItem) { _, item in

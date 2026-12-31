@@ -23,8 +23,8 @@ struct ResultView: View {
                     GIFPlayerView(url: url)
                         .id(url)   // restart playback when switching versions
                         .aspectRatio(pixelSize, contentMode: .fit)
+                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                         .frame(maxWidth: .infinity, maxHeight: 440)
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
                         .accessibilityElement()
                         .accessibilityLabel("Your GIF, \(result.loopMode.rawValue) loop, \(Int(pixelSize.width)) by \(Int(pixelSize.height))")
                         .accessibilityAddTraits(.isImage)
@@ -55,14 +55,14 @@ struct ResultView: View {
                         Button {
                             Task { await save() }
                         } label: {
-                            roundAction("arrow.down.to.line", title: "Save", prominent: true)
+                            actionTile("arrow.down.to.line", title: "Save", prominent: true)
                         }
                         .buttonStyle(.plain)
                         .disabled(isSaving)
                         .accessibilityLabel("Save to Photos")
 
                         ShareLink(item: url) {
-                            roundAction("square.and.arrow.up", title: "Share", prominent: false)
+                            actionTile("square.and.arrow.up", title: "Share", prominent: false)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Share")
@@ -70,7 +70,7 @@ struct ResultView: View {
                         Button {
                             copy()
                         } label: {
-                            roundAction("doc.on.doc", title: "Copy", prominent: false)
+                            actionTile("doc.on.doc", title: "Copy", prominent: false)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("Copy GIF")
@@ -82,7 +82,8 @@ struct ResultView: View {
                             .foregroundStyle(.white)
                     }
                 }
-                .padding(20)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 20)
             }
         }
         .onChange(of: status) { _, message in
@@ -96,16 +97,13 @@ struct ResultView: View {
         .toolbarBackground(.visible, for: .navigationBar)
     }
 
-    private func roundAction(_ icon: String, title: String, prominent: Bool) -> some View {
+    private func actionTile(_ icon: String, title: String, prominent: Bool) -> some View {
         VStack(spacing: 8) {
             Image(systemName: icon)
                 .font(.title2.weight(.bold))
                 .foregroundStyle(.white)
-                .frame(width: 64, height: 64)
-                .background(
-                    prominent ? AnyShapeStyle(Theme.gradient) : AnyShapeStyle(Theme.surface),
-                    in: Circle()
-                )
+                .frame(width: 68, height: 68)
+                .raised(prominent: prominent, radius: 24)
             Text(title)
                 .font(.caption.weight(.bold))
                 .foregroundStyle(.white)

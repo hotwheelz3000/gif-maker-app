@@ -40,14 +40,14 @@ struct CropPreview: View {
                 .frame(width: model.videoSize.width * s, height: model.videoSize.height * s)
                 .offset(x: -crop.minX * s, y: -crop.minY * s)
                 .frame(width: w, height: h, alignment: .topLeading)
-                .clipped()
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .overlay { guides(width: w, height: h) }
                 .contentShape(Rectangle())
                 .gesture(dragGesture(scale: s).simultaneously(with: zoomGesture))
                 .frame(width: geo.size.width, height: geo.size.height)
         }
         .frame(height: maxHeight)
-        .background(Color.black)
+        .background(Theme.background)
         .overlay(alignment: .bottom) {
             if model.isPreparingPreview {
                 HStack(spacing: 8) {
@@ -57,7 +57,7 @@ struct CropPreview: View {
                 .foregroundStyle(.white)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
-                .background(.black.opacity(0.7), in: Capsule())
+                .background(.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .padding(.bottom, 10)
                 .accessibilityElement(children: .combine)
             }
@@ -120,12 +120,12 @@ struct CropPreview: View {
             ZStack {
                 if model.canMoveX {
                     Rectangle()
-                        .fill(model.isCenteredX ? Color.yellow : Color.black)
+                        .fill(model.isCenteredX ? Theme.yellow : Color.black)
                         .frame(width: model.isCenteredX ? 2 : 1.5, height: h)
                 }
                 if model.canMoveY {
                     Rectangle()
-                        .fill(model.isCenteredY ? Color.yellow : Color.black)
+                        .fill(model.isCenteredY ? Theme.yellow : Color.black)
                         .frame(width: w, height: model.isCenteredY ? 2 : 1.5)
                 }
             }

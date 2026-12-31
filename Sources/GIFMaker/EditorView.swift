@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Creator-style editor: big preview on top, one tool's controls below,
-/// a tool bar along the bottom, and Next in the top-right corner.
+/// a floating tool bar along the bottom, and Next in the top-right corner.
 struct EditorView: View {
     enum Tool: String, CaseIterable, Identifiable {
         case trim = "Trim"
@@ -60,9 +60,9 @@ struct EditorView: View {
                     Text("Next")
                         .font(.headline.weight(.heavy))
                         .foregroundStyle(.white)
-                        .padding(.horizontal, 18)
-                        .frame(minHeight: 36)
-                        .background(Theme.gradient, in: Capsule())
+                        .padding(.horizontal, 20)
+                        .frame(minHeight: 38)
+                        .raised(prominent: true, radius: 14)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                 }
@@ -83,12 +83,11 @@ struct EditorView: View {
 
     private var editor: some View {
         VStack(spacing: 0) {
-            CropPreview(model: model, maxHeight: 360)
+            CropPreview(model: model, maxHeight: 332)
+                .padding(.horizontal, 16)
                 .accessibilityElement()
                 .accessibilityLabel("Video preview, crop \(model.aspect.rawValue)")
                 .accessibilityHint("Use the Crop tool's buttons to zoom or move the crop.")
-
-            Rectangle().fill(Theme.surface).frame(height: 1).accessibilityHidden(true)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
@@ -103,7 +102,8 @@ struct EditorView: View {
                             .foregroundStyle(Color(red: 1, green: 0.45, blue: 0.45))
                     }
                 }
-                .padding(16)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
 
@@ -115,7 +115,7 @@ struct EditorView: View {
     }
 
     private var toolBar: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 4) {
             ForEach(Tool.allCases) { t in
                 Button {
                     tool = t
@@ -123,12 +123,16 @@ struct EditorView: View {
                     VStack(spacing: 4) {
                         Image(systemName: t.icon)
                             .font(.title3.weight(.bold))
-                            .foregroundStyle(tool == t ? AnyShapeStyle(Theme.gradient) : AnyShapeStyle(Theme.secondaryText))
+                            .foregroundStyle(tool == t ? AnyShapeStyle(Theme.iconGradient) : AnyShapeStyle(Theme.secondaryText))
                         Text(t.rawValue)
                             .font(.caption.weight(.bold))
                             .foregroundStyle(tool == t ? .white : Theme.secondaryText)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 56)
+                    .frame(maxWidth: .infinity, minHeight: 54)
+                    .background(
+                        tool == t ? Theme.barSelected : .clear,
+                        in: RoundedRectangle(cornerRadius: 19, style: .continuous)
+                    )
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -136,15 +140,20 @@ struct EditorView: View {
                 .accessibilityAddTraits(tool == t ? .isSelected : [])
             }
         }
+        .padding(5)
+        .background(Theme.bar, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Theme.edge, lineWidth: 1)
+        }
+        .padding(.horizontal, 16)
         .padding(.top, 6)
-        .background(Theme.background)
-        .overlay(alignment: .top) { Rectangle().fill(Theme.surface).frame(height: 1) }
+        .padding(.bottom, 4)
     }
 
     // MARK: Panels
 
     private var trimPanel: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             TrimBar(model: model)
             HStack {
                 Text("\(timeString(model.start)) – \(timeString(model.end))")
@@ -161,7 +170,7 @@ struct EditorView: View {
     }
 
     private var cropPanel: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(CropAspect.allCases) { a in
@@ -203,7 +212,7 @@ struct EditorView: View {
     }
 
     private var loopPanel: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             panelTitle("Loop style")
             ChipPicker(
                 title: "Loop",
@@ -225,7 +234,7 @@ struct EditorView: View {
     }
 
     private var qualityPanel: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             panelTitle("Size")
             panelNote(model.isGIF
                 ? "How wide the GIF is in pixels. Original keeps the GIF's own size, so nothing is lost."
@@ -268,7 +277,7 @@ struct EditorView: View {
                     .buttonStyle(PillButtonStyle(prominent: false))
             }
             .padding(28)
-            .background(Theme.surface, in: RoundedRectangle(cornerRadius: 24))
+            .raised(radius: 28)
         }
     }
 
@@ -300,7 +309,7 @@ struct EditorView: View {
     /// "Start ........ [+]  [−]" — 44-point buttons that move a handle by 0.1 s.
     /// Hold one down to keep moving (repeats, speeding up the longer it's held).
     private func nudgeRow(title: String, plus: @escaping () -> Void, minus: @escaping () -> Void) -> some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 12) {
             Text(title).font(.subheadline.weight(.bold)).accessibilityHidden(true)
             Spacer()
             iconButton("plus", label: "\(title) later by a tenth of a second", action: plus)
@@ -310,10 +319,10 @@ struct EditorView: View {
         }
     }
 
-    /// Round dark icon button, at least 44 × 44 points, with a VoiceOver label.
+    /// Rounded icon button, at least 44 × 44 points, with a VoiceOver label.
     private func iconButton(_ systemName: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: systemName).font(.body.weight(.bold))
+            Image(systemName: systemName).font(.body.weight(.bold)).frame(minWidth: 36)
         }
         .buttonStyle(ChipButtonStyle())
         .accessibilityLabel(label)

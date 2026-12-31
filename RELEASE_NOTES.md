@@ -1,3 +1,13 @@
+## GIF Maker 1.2
+
+A fresh look. Every tool and button works the same and is in the same place.
+
+- **Colors:** deep violet-black background with softly outlined buttons. The purple-pink gradient marks the main button and whatever is selected.
+- **Shapes:** rounded rectangles instead of pills and circles, slightly bigger buttons, and rounder corners on the preview and your GIF.
+- **Trim strip:** the yellow handles and lines now read as one rounded frame.
+- **Tool bar:** a floating bar at the bottom, with the current tool highlighted.
+- **Home:** the icon is a stack of rainbow cards, like the app icon.
+
 ## GIF Maker 1.1
 
 - **Edit GIFs:** tap **Choose a GIF** (under Choose a Video) to open a GIF from your library and trim, crop, loop, speed it up or resize it with the same tools.

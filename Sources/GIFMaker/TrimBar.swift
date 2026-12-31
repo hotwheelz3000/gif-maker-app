@@ -17,6 +17,7 @@ struct TrimBar: View {
     private let handleWidth: CGFloat = 24   // visible width
     private let hitWidth: CGFloat = 44      // touch width
     private let height: CGFloat = 64
+    private let corner: CGFloat = 14
     private let bubbleHeight: CGFloat = 24
     private let bubbleGap: CGFloat = 6
     private let overviewHeight: CGFloat = 4
@@ -56,14 +57,18 @@ struct TrimBar: View {
                         loading: model.isLoadingThumbnails
                     )
                     .equatable()
+                    // Rounded ends that square off as a handle reaches them, so no gap shows.
+                    .clipShape(stripShape(
+                        leading: startX - handleWidth, trailing: handleWidth + track - endX
+                    ))
                     .offset(x: handleWidth)
 
                     // Dim outside the selection
-                    Color.black.opacity(0.55)
+                    Theme.background.opacity(0.66)
                         .frame(width: max(min(startX, handleWidth + track) - handleWidth, 0), height: height)
                         .offset(x: handleWidth)
                         .accessibilityHidden(true)
-                    Color.black.opacity(0.55)
+                    Theme.background.opacity(0.66)
                         .frame(width: max(handleWidth + track - max(endX, handleWidth), 0), height: height)
                         .offset(x: max(endX, handleWidth))
                         .accessibilityHidden(true)
@@ -99,13 +104,23 @@ struct TrimBar: View {
 
     // MARK: Pieces
 
+    /// The strip's outline, given how far each handle is from its end of the strip.
+    private func stripShape(leading: CGFloat, trailing: CGFloat) -> UnevenRoundedRectangle {
+        let l = min(max(leading, 0), corner)
+        let t = min(max(trailing, 0), corner)
+        return UnevenRoundedRectangle(
+            topLeadingRadius: l, bottomLeadingRadius: l, bottomTrailingRadius: t, topTrailingRadius: t,
+            style: .continuous
+        )
+    }
+
     private func bubble(centerX: CGFloat, width: CGFloat) -> some View {
         Text(bubbleText)
             .font(.caption.weight(.semibold).monospacedDigit())
-            .foregroundStyle(.black)
-            .padding(.horizontal, 8)
+            .foregroundStyle(Theme.onYellow)
+            .padding(.horizontal, 10)
             .frame(height: bubbleHeight)
-            .background(Capsule().fill(Color.yellow))
+            .background(Capsule().fill(Theme.yellow))
             .fixedSize()
             .position(x: min(max(centerX, 40), width - 40), y: bubbleHeight / 2)
             .frame(width: width, height: bubbleHeight)
@@ -118,11 +133,11 @@ struct TrimBar: View {
         let d = max(model.duration, 0.01)
         let px: (Double) -> CGFloat = { t in CGFloat(t / d) * track }
         return ZStack(alignment: .leading) {
-            Capsule().fill(Color(white: 0.25)).frame(width: track)
+            Capsule().fill(Theme.edge).frame(width: track)
             Capsule().fill(Color(white: 0.55))
                 .frame(width: max(px(model.windowLength), 4))
                 .offset(x: px(model.windowStart))
-            Capsule().fill(Color.yellow)
+            Capsule().fill(Theme.yellow)
                 .frame(width: max(px(model.clipLength), 3))
                 .offset(x: px(model.start))
         }
@@ -131,8 +146,12 @@ struct TrimBar: View {
     }
 
     private func selection(width: CGFloat, track: CGFloat, wl: Double) -> some View {
-        Rectangle()
-            .stroke(Color.yellow, lineWidth: 3)
+        // Yellow lines along the top and bottom; the handles close the sides.
+        VStack(spacing: 0) {
+            Rectangle().fill(Theme.yellow).frame(height: 3)
+            Spacer(minLength: 0)
+            Rectangle().fill(Theme.yellow).frame(height: 3)
+        }
             .frame(width: width, height: height)
             .contentShape(Rectangle())
             .highPriorityGesture(
@@ -162,7 +181,7 @@ struct TrimBar: View {
     }
 
     private func startHandle(track: CGFloat, wl: Double) -> some View {
-        handle(systemName: "chevron.compact.left")
+        handle(systemName: "chevron.compact.left", leading: true)
             .highPriorityGesture(
                 DragGesture(minimumDistance: 0, coordinateSpace: .global)
                     .onChanged { v in
@@ -186,7 +205,7 @@ struct TrimBar: View {
     }
 
     private func endHandle(track: CGFloat, wl: Double) -> some View {
-        handle(systemName: "chevron.compact.right")
+        handle(systemName: "chevron.compact.right", leading: false)
             .highPriorityGesture(
                 DragGesture(minimumDistance: 0, coordinateSpace: .global)
                     .onChanged { v in
@@ -235,13 +254,20 @@ struct TrimBar: View {
     }
 
     /// A 24-point yellow handle inside a 44-point invisible grab area.
-    private func handle(systemName: String) -> some View {
+    /// Its outer corners are rounded, so both handles read as one frame.
+    private func handle(systemName: String, leading: Bool) -> some View {
         ZStack {
             Color.clear
-            RoundedRectangle(cornerRadius: 6)
-                .fill(Color.yellow)
+            UnevenRoundedRectangle(
+                topLeadingRadius: leading ? corner : 0,
+                bottomLeadingRadius: leading ? corner : 0,
+                bottomTrailingRadius: leading ? 0 : corner,
+                topTrailingRadius: leading ? 0 : corner,
+                style: .continuous
+            )
+                .fill(Theme.yellow)
                 .frame(width: handleWidth, height: height)
-                .overlay(Image(systemName: systemName).font(.title3.weight(.bold)).foregroundStyle(.black))
+                .overlay(Image(systemName: systemName).font(.title3.weight(.bold)).foregroundStyle(Theme.onYellow))
         }
         .frame(width: hitWidth, height: height)
         .contentShape(Rectangle())
@@ -304,7 +330,7 @@ private struct ThumbnailStrip: View, Equatable {
         HStack(spacing: 0) {
             ForEach(0..<count, id: \.self) { i in
                 ZStack {
-                    Color(white: 0.18)
+                    Theme.surface
                     if i < thumbnails.count, let img = thumbnails[i] {
                         Image(uiImage: img).resizable().scaledToFill()
                     }
@@ -318,7 +344,7 @@ private struct ThumbnailStrip: View, Equatable {
         .offset(x: -fullWidth * CGFloat(windowStart / d))
         .frame(width: track, height: height, alignment: .leading)
         .clipped()
-        .background(Color.gray.opacity(0.3))
+        .background(Theme.surface)
         .overlay {
             if let error {
                 Text(error)
