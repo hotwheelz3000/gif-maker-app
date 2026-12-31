@@ -123,7 +123,7 @@ struct EditorView: View {
                     VStack(spacing: 4) {
                         Image(systemName: t.icon)
                             .font(.title3.weight(.bold))
-                            .foregroundStyle(tool == t ? AnyShapeStyle(Theme.iconGradient) : AnyShapeStyle(Theme.secondaryText))
+                            .foregroundStyle(tool == t ? AnyShapeStyle(Theme.gradient) : AnyShapeStyle(Theme.secondaryText))
                         Text(t.rawValue)
                             .font(.caption.weight(.bold))
                             .foregroundStyle(tool == t ? .white : Theme.secondaryText)
@@ -143,7 +143,7 @@ struct EditorView: View {
         .padding(5)
         .background(Theme.bar, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Theme.edge, lineWidth: 1)
+            RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Theme.surface, lineWidth: 1)
         }
         .padding(.horizontal, 16)
         .padding(.top, 6)

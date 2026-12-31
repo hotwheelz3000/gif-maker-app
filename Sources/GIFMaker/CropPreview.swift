@@ -120,12 +120,12 @@ struct CropPreview: View {
             ZStack {
                 if model.canMoveX {
                     Rectangle()
-                        .fill(model.isCenteredX ? Theme.yellow : Color.black)
+                        .fill(model.isCenteredX ? Theme.trim : Color.black)
                         .frame(width: model.isCenteredX ? 2 : 1.5, height: h)
                 }
                 if model.canMoveY {
                     Rectangle()
-                        .fill(model.isCenteredY ? Theme.yellow : Color.black)
+                        .fill(model.isCenteredY ? Theme.trim : Color.black)
                         .frame(width: w, height: model.isCenteredY ? 2 : 1.5)
                 }
             }

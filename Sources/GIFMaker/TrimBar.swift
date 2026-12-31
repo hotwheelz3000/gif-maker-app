@@ -117,10 +117,10 @@ struct TrimBar: View {
     private func bubble(centerX: CGFloat, width: CGFloat) -> some View {
         Text(bubbleText)
             .font(.caption.weight(.semibold).monospacedDigit())
-            .foregroundStyle(Theme.onYellow)
+            .foregroundStyle(Theme.onTrim)
             .padding(.horizontal, 10)
             .frame(height: bubbleHeight)
-            .background(Capsule().fill(Theme.yellow))
+            .background(Capsule().fill(Theme.trim))
             .fixedSize()
             .position(x: min(max(centerX, 40), width - 40), y: bubbleHeight / 2)
             .frame(width: width, height: bubbleHeight)
@@ -133,11 +133,11 @@ struct TrimBar: View {
         let d = max(model.duration, 0.01)
         let px: (Double) -> CGFloat = { t in CGFloat(t / d) * track }
         return ZStack(alignment: .leading) {
-            Capsule().fill(Theme.edge).frame(width: track)
+            Capsule().fill(Color(white: 0.25)).frame(width: track)
             Capsule().fill(Color(white: 0.55))
                 .frame(width: max(px(model.windowLength), 4))
                 .offset(x: px(model.windowStart))
-            Capsule().fill(Theme.yellow)
+            Capsule().fill(Theme.trim)
                 .frame(width: max(px(model.clipLength), 3))
                 .offset(x: px(model.start))
         }
@@ -148,9 +148,9 @@ struct TrimBar: View {
     private func selection(width: CGFloat, track: CGFloat, wl: Double) -> some View {
         // Yellow lines along the top and bottom; the handles close the sides.
         VStack(spacing: 0) {
-            Rectangle().fill(Theme.yellow).frame(height: 3)
+            Rectangle().fill(Theme.trim).frame(height: 3)
             Spacer(minLength: 0)
-            Rectangle().fill(Theme.yellow).frame(height: 3)
+            Rectangle().fill(Theme.trim).frame(height: 3)
         }
             .frame(width: width, height: height)
             .contentShape(Rectangle())
@@ -265,9 +265,9 @@ struct TrimBar: View {
                 topTrailingRadius: leading ? 0 : corner,
                 style: .continuous
             )
-                .fill(Theme.yellow)
+                .fill(Theme.trim)
                 .frame(width: handleWidth, height: height)
-                .overlay(Image(systemName: systemName).font(.title3.weight(.bold)).foregroundStyle(Theme.onYellow))
+                .overlay(Image(systemName: systemName).font(.title3.weight(.bold)).foregroundStyle(Theme.onTrim))
         }
         .frame(width: hitWidth, height: height)
         .contentShape(Rectangle())

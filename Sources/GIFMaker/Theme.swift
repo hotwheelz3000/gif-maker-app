@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Violet-black look with outlined buttons and one gradient. Colors keep white text at 4.5:1 contrast or better.
+/// Black and grey look with rounded buttons and one gradient. Colors keep white text at 4.5:1 contrast or better.
 enum Theme {
     static let purple = Color(red: 0.42, green: 0.24, blue: 0.94)
     static let pink = Color(red: 0.76, green: 0.11, blue: 0.45)
@@ -8,23 +8,18 @@ enum Theme {
     static let green = Color(red: 0.0, green: 0.86, blue: 0.52)
     static let yellow = Color(red: 1.0, green: 0.85, blue: 0.2)
 
-    static let background = Color(red: 0.055, green: 0.043, blue: 0.086)
-    /// Buttons and cards, with `edge` as their thin outline.
-    static let surface = Color(red: 0.13, green: 0.11, blue: 0.184)
-    static let edge = Color(red: 0.208, green: 0.18, blue: 0.286)
+    static let background = Color.black
+    /// Buttons, cards and the outline of the bottom tool bar.
+    static let surface = Color(white: 0.14)
     /// The bottom tool bar and its selected tool.
-    static let bar = Color(red: 0.102, green: 0.086, blue: 0.149)
-    static let barSelected = Color(red: 0.184, green: 0.157, blue: 0.263)
-    static let secondaryText = Color(red: 0.725, green: 0.70, blue: 0.79)
-    /// Icons drawn on yellow (the trim handles) and text in the time bubble.
-    static let onYellow = Color(red: 0.10, green: 0.08, blue: 0.0)
+    static let bar = Color.black
+    static let barSelected = surface
+    static let secondaryText = Color(white: 0.7)
+    /// The trim handles, time bubble and centering guides, with what's drawn on them.
+    static let trim = Color.yellow
+    static let onTrim = Color.black
 
     static let gradient = LinearGradient(colors: [purple, pink], startPoint: .leading, endPoint: .trailing)
-    /// Lighter gradient for the selected tool's icon.
-    static let iconGradient = LinearGradient(
-        colors: [Color(red: 0.65, green: 0.545, blue: 1.0), Color(red: 1.0, green: 0.435, blue: 0.69)],
-        startPoint: .leading, endPoint: .trailing
-    )
     /// Soft light along the top edge of gradient buttons.
     static let highlight = LinearGradient(
         colors: [.white.opacity(0.28), .white.opacity(0)], startPoint: .top, endPoint: .center
@@ -36,20 +31,18 @@ enum Theme {
 }
 
 extension View {
-    /// The app's button and card surface: gradient when prominent, outlined violet otherwise.
+    /// The app's button and card surface: gradient when prominent, dark grey otherwise.
     func raised(prominent: Bool = false, radius: CGFloat) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         return self
             .background(prominent ? AnyShapeStyle(Theme.gradient) : AnyShapeStyle(Theme.surface), in: shape)
             .overlay {
-                shape.strokeBorder(
-                    prominent ? AnyShapeStyle(Theme.highlight) : AnyShapeStyle(Theme.edge), lineWidth: 1
-                )
+                if prominent { shape.strokeBorder(Theme.highlight, lineWidth: 1) }
             }
     }
 }
 
-/// Big button: gradient when prominent, outlined violet otherwise.
+/// Big button: gradient when prominent, dark grey otherwise.
 struct PillButtonStyle: ButtonStyle {
     var prominent = true
 
@@ -75,7 +68,7 @@ struct PillButtonStyle: ButtonStyle {
     }
 }
 
-/// Small outlined rounded button for icons and short words; at least 44 × 44 points.
+/// Small dark rounded button for icons and short words; at least 44 × 44 points.
 struct ChipButtonStyle: ButtonStyle {
     var selected = false
 

@@ -42,11 +42,11 @@ The editor has a big preview on top and four tools along the bottom (Trim, Crop,
 **Also**
 - Swipe-back is off; use the ‹ button at the top left to go back.
 - Copied videos and made GIFs are kept in the app's temporary folder and cleared each time the app starts (save or share a GIF to keep it).
-- The Home screen shows the version ("Version 1.2").
+- The Home screen shows the version ("Version 1.3").
 
 ## Download
 
-Every push to `main` builds an unsigned IPA and publishes it as the **latest** release, titled with the version ("GIF Maker 1.2"), with the IPA named `GIFMaker-<version>.ipa` (later builds of the same version add a build number, like `GIFMaker-1.2-2.ipa`) and the release notes taken from `RELEASE_NOTES.md`. Sign it when installing (Signulous, Sideloadly, AltStore or `xtool install`).
+Every push to `main` builds an unsigned IPA and publishes it as the **latest** release, titled with the version ("GIF Maker 1.3"), with the IPA named `GIFMaker-<version>.ipa` (later builds of the same version add a build number, like `GIFMaker-1.3-2.ipa`) and the release notes taken from `RELEASE_NOTES.md`. Sign it when installing (Signulous, Sideloadly, AltStore or `xtool install`).
 
 The version is `CFBundleShortVersionString` in `GIFMaker-Info.plist`.
 

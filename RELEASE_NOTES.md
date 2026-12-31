@@ -1,3 +1,7 @@
+## GIF Maker 1.3
+
+- **Original colors are back:** black background, plain grey buttons and the brighter yellow trim handles, as in 1.1. The rounded shapes and floating tool bar from 1.2 stay.
+
 ## GIF Maker 1.2
 
 A fresh look. Every tool and button works the same and is in the same place.
